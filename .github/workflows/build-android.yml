@@ -46,6 +46,11 @@ jobs:
           unzip -q Godot_v4.7.2-stable_export_templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
 
+      - name: Fix game script and Android texture settings
+        run: |
+          sed -i 's/var boost := controls.nitro and nitro_amount > 0.0 and player_speed > 8.0/var boost: bool = bool(controls["nitro"]) and nitro_amount > 0.0 and player_speed > 8.0/' godot-project/scripts/main.gd
+          grep -q '^textures/vram_compression/import_etc2_astc=' godot-project/project.godot || sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' godot-project/project.godot
+
       - name: Create Android export preset
         run: |
           cat > godot-project/export_presets.cfg <<'EOF'
