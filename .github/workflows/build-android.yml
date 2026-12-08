@@ -23,6 +23,11 @@ jobs:
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Install Godot 4.7.2
         run: |
@@ -82,7 +87,7 @@ jobs:
           version/name="1.0"
           screen/immersive_mode=true
           screen/orientation=0
-          """
+          EOF
 
       - name: Check and export Android APK
         run: |
