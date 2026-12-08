@@ -1,0 +1,55 @@
+
+name: REAL-DRIVE Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Unity project
+        run: |
+          test -d Assets
+          test -f Packages/manifest.json
+          test -f ProjectSettings/ProjectVersion.txt
+          echo "Unity project files verified."
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildsPath: build
+          buildName: REAL-DRIVE
+          buildMethod: BuildBootstrap.BuildAndroid
+          androidAppBundle: false
+          versioning: Semantic
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: REAL-DRIVE-Android-APK
+          path: build/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
+          
