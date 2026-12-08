@@ -1,0 +1,37 @@
+
+name: Check REAL DRIVE Godot Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7.2
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          sudo mv Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Verify project files
+        run: |
+          test -f godot-project/project.godot
+          test -f godot-project/scenes/main.tscn
+          test -f godot-project/scripts/main.gd
+
+      - name: Import and check project
+        run: |
+          godot --headless --editor --path godot-project --quit
+
+      - name: Report success
+        run: echo "REAL DRIVE Godot project check completed."
+        
