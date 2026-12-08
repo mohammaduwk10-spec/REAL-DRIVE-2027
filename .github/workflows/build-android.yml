@@ -112,6 +112,10 @@ jobs:
           version/name="1.0"
           screen/immersive_mode=true
           screen/orientation=0
+          architectures/armeabi-v7a=true
+          architectures/arm64-v8a=true
+          architectures/x86=false
+          architectures/x86_64=false
           EOF
 
       - name: Check and export Android APK
