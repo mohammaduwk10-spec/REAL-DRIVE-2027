@@ -15,6 +15,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Fix Godot Android project settings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          script = Path("godot-project/scripts/main.gd")
+          content = script.read_text(encoding="utf-8")
+          content = content.replace(
+              "var boost :=",
+              "var boost: bool ="
+          )
+          script.write_text(content, encoding="utf-8")
+
+          project = Path("godot-project/project.godot")
+          content = project.read_text(encoding="utf-8")
+          setting = "textures/vram_compression/import_etc2_astc=true"
+          if setting not in content:
+              marker = 'renderer/rendering_method.mobile="gl_compatibility"'
+              if marker not in content:
+                  raise SystemExit("Rendering settings marker not found")
+              content = content.replace(
+                  marker,
+                  marker + "\n" + setting,
+                  1
+              )
+          project.write_text(content, encoding="utf-8")
+          PY
+
       - name: Install Java
         uses: actions/setup-java@v4
         with:
@@ -48,7 +76,7 @@ jobs:
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
-          export/android/java_sdk_path = "/usr/lib/jvm/temurin-17-jdk-amd64"
+          export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
 
