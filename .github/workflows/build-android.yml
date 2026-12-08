@@ -106,16 +106,16 @@ jobs:
 
       - name: Check and export Android APK
         run: |
-          mkdir -p build
+          mkdir -p godot-project/build
           godot --headless --editor --path godot-project --quit
-          godot --headless --path godot-project --export-debug "Android" build/REAL-DRIVE.apk
-          test -s build/REAL-DRIVE.apk
+          godot --headless --path godot-project --export-debug "Android" godot-project/build/REAL-DRIVE.apk
+          test -s godot-project/build/REAL-DRIVE.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: REAL-DRIVE-Android-APK
-          path: build/REAL-DRIVE.apk
+          path: godot-project/build/REAL-DRIVE.apk
           if-no-files-found: error
           retention-days: 14
           
